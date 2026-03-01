@@ -53,7 +53,7 @@ if __name__ == "__main__":
         print("No markdown files found.")
         exit(1)
     
-    latest_file = max(md_files, key=os.path.getctime)
+    latest_file = max(md_files, key=os.path.getmtime)
     print(f"Reading file: {latest_file}")
     
     with open(latest_file, "r", encoding="utf-8") as f:
@@ -61,6 +61,18 @@ if __name__ == "__main__":
     
     # 飞书文本消息最长支持 20000 字符。以换行符为界限进行安全切割
     MAX_LEN = 15000 
+
+    def safe_send(token, text):
+        """发送文本，如果单段仍超限则硬截断分发"""
+        if len(text) <= MAX_LEN:
+            res = send_text_message(token, RECEIVE_ID, text)
+            print(f"Sent chunk ({len(text)} chars): code={res.get('code')}")
+        else:
+            for i in range(0, len(text), MAX_LEN):
+                sub = text[i:i + MAX_LEN]
+                res = send_text_message(token, RECEIVE_ID, sub)
+                print(f"Sent sub-chunk ({len(sub)} chars): code={res.get('code')}")
+
     try:
         token = get_tenant_access_token()
         
@@ -71,15 +83,13 @@ if __name__ == "__main__":
         for section in sections[1:]:
             section_text = '\n## ' + section
             if len(current_chunk) + len(section_text) > MAX_LEN:
-                res = send_text_message(token, RECEIVE_ID, current_chunk)
-                print(f"Sent chunk: {res}")
+                safe_send(token, current_chunk)
                 current_chunk = section_text
             else:
                 current_chunk += section_text
                 
         if current_chunk:
-            res = send_text_message(token, RECEIVE_ID, current_chunk)
-            print(f"Sent final chunk: {res}")
+            safe_send(token, current_chunk)
             
     except Exception as e:
         print(f"Error: {e}")

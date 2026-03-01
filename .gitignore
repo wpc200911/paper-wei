@@ -19,3 +19,7 @@ Untitled.md
 # User specifically wanted "this method" which includes the deduplication LOGIC.
 # The actual history file might be personal, but efficient to start with 0 history for a fresh repo.
 processed_history.json
+
+# Debug and test files
+debug_html/
+test_*.py

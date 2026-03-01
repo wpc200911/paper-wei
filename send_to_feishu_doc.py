@@ -190,7 +190,7 @@ def add_blocks_to_document(token, document_id, blocks):
 
 def send_doc_link(token, receive_id, document_id, title):
     """通过飞书消息把文档链接发给用户"""
-    doc_url = f"https://bytedance.feishu.cn/docx/{document_id}"
+    doc_url = f"https://feishu.cn/docx/{document_id}"
 
     # 发送一个包含链接的文本消息
     msg_content = json.dumps({
@@ -225,7 +225,7 @@ def main():
         print("❌ 没有找到日报 Markdown 文件，请先运行 daily_sports_update.py")
         return
 
-    latest_file = max(md_files, key=os.path.getctime)
+    latest_file = max(md_files, key=os.path.getmtime)
     print(f"📖 读取文件: {latest_file}")
 
     with open(latest_file, "r", encoding="utf-8") as f:

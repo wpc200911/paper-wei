@@ -20,7 +20,7 @@ def load_env_file(filepath):
                 if line.strip() and not line.startswith('#'):
                     key_val = line.strip().split('=', 1)
                     if len(key_val) == 2:
-                        env_vars[key_val[0]] = key_val[1]
+                        env_vars[key_val[0].strip()] = key_val[1].strip().strip('"').strip("'")
     return env_vars
 
 # Load .env variables
@@ -36,6 +36,8 @@ TRANSLATION_LIMIT = 2000   # 摘要翻译字数限制 (增加以容纳完整摘�
 RETMAX_PUBMED = 50         # PubMed 每次检索数量 (Increased from 15 to 50 for broader coverage)
 
 # 配置 SSL (解决某些环境下的证书问题)
+# ⚠️ WARNING: 全局禁用 SSL 验证存在安全风险 (中间人攻击)。
+# 仅在开发环境或特定 RSS 源证书有问题时使用，生产环境建议移除。
 if hasattr(ssl, '_create_unverified_context'):
     ssl._create_default_https_context = ssl._create_unverified_context
 
@@ -536,14 +538,14 @@ def generate_markdown(rss_data, pubmed_data):
     
     if filtered_industry_items:
         for item in filtered_industry_items:
-            # Check if title/summary needs translation (it hasn't been translated yet in the main flow)
+            # title 和 summary 已在 fetch_rss_feeds() 中翻译过，无需再次调用
             title = item['title']
             summary = item['summary']
             
-            md_lines.append(f"### {translate_to_chinese(title)}")
+            md_lines.append(f"### {title}")
             md_lines.append(f"**来源:** {item['source']} | [原文链接]({item['link']})")
             md_lines.append("")
-            md_lines.append(f"> {translate_to_chinese(summary)}")
+            md_lines.append(f"> {summary}")
             md_lines.append("")
             md_lines.append("---")
             md_lines.append("")
