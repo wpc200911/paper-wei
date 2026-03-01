@@ -51,6 +51,12 @@ This project automatically fetches, filters, translates, and summarizes the late
     # .env
     NOTION_TOKEN=your_integration_token_here
     NOTION_PAGE_ID=your_page_id_here
+    
+    # 飞书推送配置 (如果需要将报告发送至飞书)
+    # Feishu Push Configuration
+    FEISHU_APP_ID=your_feishu_app_id
+    FEISHU_APP_SECRET=your_feishu_app_secret
+    FEISHU_RECEIVE_ID=your_feishu_user_id
     ```
 
 ---
@@ -81,11 +87,23 @@ python daily_sports_update.py
     python daily_sports_update.py --no-history
     ```
 
+### Feishu Document Push / 飞书云文档推送
+
+You can push the generated report as a rich-text Feishu Cloud Document to your Feishu bot.
+您可以将生成的报告作为富文本飞书云文档推送到您的飞书机器人中：
+
+```bash
+python send_to_feishu_doc.py
+```
+*(Requires FEISHU_APP_ID, FEISHU_APP_SECRET, and FEISHU_RECEIVE_ID in `.env`)*
+
 ---
 
 ## 📂 Project Structure / 项目结构
 
 *   `daily_sports_update.py`: Main crawler & generator script. (核心爬虫与生成脚本)
+*   `send_to_feishu_doc.py`: Push generated report to Feishu as a Cloud Document. (将生成的报告作为云文档推送到飞书)
+*   `send_to_feishu.py`: Push generated report to Feishu as a text message. (将生成的报告作为普通文本推送到飞书)
 *   `processed_history.json`: Stores processed links to prevent duplicates. (存储已处理链接以去重)
 *   `.agent/skills/`: Configuration for AI Agent integration. (AI Agent 集成配置)
 *   `requirements.txt`: Python dependencies. (Python 依赖)
