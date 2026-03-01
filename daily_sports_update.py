@@ -63,15 +63,17 @@ BLOGGER_FEEDS = [
 
 # 板块 2: 智能可穿戴动向 (Fitbit/Whoop/Garmin/Apple/Oura)
 INDUSTRY_FEEDS = [
-    ("DC Rainmaker (Wearable Tech)", "https://www.dcrainmaker.com/feed"),
-    ("Google Research (Health & Bioscience)", "https://research.google/blog/rss/"),
-    ("Whoop Podcast (Recovery Science)", "https://feeds.buzzsprout.com/230442.rss"),
-    ("Oura Engineering (Tech Blog)", "https://ouraring.wpengine.com/category/meet-oura/feed/"), # Ensuring we get technical posts
     ("Fitbit (Google Blog)", "https://blog.google/products/fitbit/rss/"),
+    ("Whoop (Buzzsprout)", "https://feeds.buzzsprout.com/712316.rss"),
+    ("Suunto Journal", "https://www.suunto.com/en-gb/journal/rss/"),
+    ("COROS Stories", "https://coros.com/stories/feed/"),
+    ("Huawei Central", "https://www.huaweicentral.com/feed/"),
+    ("Xiaomi Time", "https://xiaomitime.com/feed/"),
+    ("Apple Newsroom", "https://www.apple.com/newsroom/rss-feed.rss"),
     ("Garmin Blog", "https://www.garmin.com/en-US/blog/feed/"),
-    ("Polar Blog", "https://www.polar.com/blog/feed/"),
     ("Oura Ring Blog", "https://ouraring.com/blog/feed/"),
-    ("Apple Newsroom (Health)", "https://www.apple.com/newsroom/rss-feed.rss"),
+    ("Polar Blog", "https://www.polar.com/blog/feed/"),
+    ("Zepp Health (Huami)", "https://feed.businesswire.com/rss/home/?rss=G1QFDERJXkJeGVtYXw==")
 ]
 
 RSS_FEEDS = {
@@ -79,35 +81,29 @@ RSS_FEEDS = {
     "industry": INDUSTRY_FEEDS
 }
 
-# PubMed 顶刊列表 (扩展至 22 个全球顶尖期刊)
+# PubMed 顶刊列表 (已替换为中科院 1区/2区 体育学/运动科学类核心期刊)
 PUBMED_JOURNALS = [
-    # 运动医学/临床类
-    "British Journal of Sports Medicine",
-    "The American Journal of Sports Medicine",
+    # 中科院 1 区 (Q1)
     "Sports Medicine",
+    "British Journal of Sports Medicine",
+    "Journal of Sport and Health Science", # 上海体院神刊
+    "The American Journal of Sports Medicine",
     "Scandinavian Journal of Medicine & Science in Sports",
-    "Knee Surgery, Sports Traumatology, Arthroscopy",
     "Journal of Orthopaedic & Sports Physical Therapy",
-    "Sports Health",
-    "Clinical Journal of Sport Medicine",
+    "Arthroscopy: The Journal of Arthroscopic & Related Surgery",
     
-    # 生理学/生物化学类
-    "Journal of Applied Physiology",
-    "European Journal of Applied Physiology",
-    "Journal of Strength and Conditioning Research",
+    # 中科院 2 区 (Q2)
     "Medicine and Science in Sports and Exercise",
-    
-    # 表现/应用科学类
+    "Journal of Applied Physiology",
+    "Journal of Science and Medicine in Sport",
+    "European Journal of Applied Physiology",
     "International Journal of Sports Physiology and Performance",
+    "Journal of Strength and Conditioning Research",
     "Journal of Sports Sciences",
-    "Journal of Sport and Health Science",
-    "Sports Medicine-Open",
-    
-    # 营养/行为类
-    "International Journal of Sport Nutrition and Exercise Metabolism",
-    "Journal of the International Society of Sports Nutrition",
-    "International Journal of Behavioral Nutrition and Physical Activity",
-    "Nutrients"
+    "Physical Therapy in Sport",
+    "Clinical Journal of Sport Medicine",
+    "International Journal of Sports Medicine",
+    "Pediatric Exercise Science"
 ]
 
 # --- 辅助函数 ---
@@ -471,22 +467,23 @@ def generate_markdown(rss_data, pubmed_data):
     # 受信任的厂商官方博客 (对这些源放宽过滤要求)
     TRUSTED_SOURCES = [
         "garmin", "oura", "polar", "fitbit", "whoop", "dc rainmaker",
-        "google research", "apple"
+        "google", "apple", "suunto", "coros", "huawei", "xiaomi", "zepp"
     ]
     
     NEGATIVE_KEYWORDS = [
         "shareholder", "dividend", "financial results", "quarterly", "revenue", "profit",
-        "phone", "phones", "smartphone", "smartphones", "mobile", "mobiles", 
-        "camera", "cameras", "lens", "lenses", "laptop", "laptops", "notebook", "notebooks", 
-        "tv", "tvs", "television", "televisions",
-        "car", "cars", "automotive", "auto", "vehicle", "vehicles",
-        "headphone", "headphones", "earbud", "earbuds", 
+        "phone", "phones", "smartphone", "smartphones", "mobile", "mobiles", "5g", "snapdragon",
+        "camera", "cameras", "lens", "lenses", "laptop", "laptops", "notebook", "notebooks", "tablet",
+        "tv", "tvs", "television", "televisions", "projector",
+        "car", "cars", "automotive", "auto", "vehicle", "vehicles", "ev", "autonomous",
+        "headphone", "headphones", "earbud", "earbuds", "speaker", "soundbar",
         "movie", "movies", "cinema", "film", "films", "motion picture",
-        "video game", "gaming", "console", "consoles", 
+        "video game", "gaming", "console", "consoles", "playstation", "xbox", "nintendo",
         "music", "album", "song", "songs", "artist", "artists", "award", "awards",
         "investment", "stock", "stocks", "discount", "bundle", "clearance", "sale", "sales",
         "aviation", "cockpit", "flight", "pilot",  # Garmin Aviation
-        "marathon training", "training plan", "join our", "program" # Generic Training Plans
+        "marathon training", "training plan", "join our", "program", # Generic Training Plans
+        "leaks", "rumor", "render", "concept" # Tech blogs rumors
     ]
     
     # Pre-compile regex for negative keywords (Word Boundary check)
