@@ -70,10 +70,13 @@ INDUSTRY_FEEDS = [
     ("Huawei Central", "https://www.huaweicentral.com/feed/"),
     ("Xiaomi Time", "https://xiaomitime.com/feed/"),
     ("Apple Newsroom", "https://www.apple.com/newsroom/rss-feed.rss"),
-    ("Garmin Blog", "https://www.garmin.com/en-US/blog/feed/"),
-    ("Oura Ring Blog", "https://ouraring.com/blog/feed/"),
+    ("Garmin Health Blog", "https://www.garmin.com/en-US/blog/tag/garmin-health/feed/"),
+    ("Oura Research Blog", "https://ouraring.com/blog/oura-in-research/feed/"),
     ("Polar Blog", "https://www.polar.com/blog/feed/"),
     ("Zepp Health (Huami)", "https://feed.businesswire.com/rss/home/?rss=G1QFDERJXkJeGVtYXw==")
+    # Note: Garmin Technology (Stress), Garmin Research Library, and Huawei Wearables Research 
+    # are landing pages without native RSS feeds. They are best monitored via manual summary or 
+    # a browser-based scraping tool like bird/browser-use.
 ]
 
 RSS_FEEDS = {
