@@ -28,6 +28,8 @@ RETMAX_PUBMED = 50
 
 BLOGGER_FEEDS = [
     ("Stronger by Science (Nuckols)", "https://www.strongerbyscience.com/feed/"),
+    ("Menno Henselmans (Evidence-Based)", "https://mennohenselmans.com/feed/"),
+    ("FoundMyFitness (Rhonda Patrick)", "https://www.foundmyfitness.com/feed/rss.xml"),
     ("Mysportscience (Jeukendrup)", "https://www.mysportscience.com/blog-feed.xml"),
     ("Peter Attia (Longevity)", "https://peterattiadrive.libsyn.com/rss"),
     ("Andrew Huberman (Podcast)", "https://feeds.megaphone.fm/hubermanlab"),
@@ -41,6 +43,8 @@ BLOGGER_FEEDS = [
 ]
 
 INDUSTRY_FEEDS = [
+    ("The Quantified Scientist (Verification)", "https://www.youtube.com/feeds/videos.xml?channel_id=UChNWxrTlmh4IRSevon1X93g"),
+    ("Marco Altini (HRV/Recovery)", "https://marcoaltini.substack.com/feed"),
     ("Fitbit (Google Blog)", "https://blog.google/products/fitbit/rss/"),
     ("Whoop (Buzzsprout)", "https://feeds.buzzsprout.com/712316.rss"),
     ("Whoop Podcast (Recovery Science)", "https://feeds.buzzsprout.com/230442.rss"),
