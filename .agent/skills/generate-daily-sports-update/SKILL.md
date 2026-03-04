@@ -1,59 +1,87 @@
 ---
 name: generate-daily-sports-update
-description: Runs the sports science crawler to generate a daily report, sync to Notion, and prevent duplicate content.
+description: Automated sports science intelligence engine — fetches 55+ sources (PubMed, expert blogs, wearable tech), filters noise, translates to Chinese, and syncs to Feishu/Notion.
 metadata:
   openclaw.homepage: https://github.com/w2478328197-arch/sports-science-daily
   user-invocable: true
 requires.bins:
   - python3
 requires.env:
-  - NOTION_TOKEN
-  - NOTION_PAGE_ID
+  - FEISHU_APP_ID
+  - FEISHU_APP_SECRET
+  - FEISHU_RECEIVE_ID
 ---
 
-# Generate Daily Sports Update
+# Sports Science Daily — AI Agent Skill
 
-This skill runs the `main.py` script to fetch the latest sports science research and wearable tech news. It automatically handles deduplication, so you can run it frequently without worrying about seeing the same content twice.
+An automated intelligence engine that aggregates **55+ global sports science sources** into a single daily report, with smart filtering, auto-translation, and multi-platform sync.
+
+## What It Does
+
+1. **Fetches** peer-reviewed papers from **23 PubMed journals** (BJSM, Sports Medicine, JSCR, MSSE, etc.)
+2. **Crawls** RSS feeds from **14 expert blogs/podcasts** (Huberman, Attia, Nuckols, Dr. Mike, NSCA, etc.)
+3. **Monitors** **18 industry sources** (The Quantified Scientist, DC Rainmaker, Oura, Garmin, ScienceDaily, ACSM, etc.)
+4. **Filters** noise using a 4-layer keyword system (positive/research/strong/negative keywords + trusted source whitelist)
+5. **Translates** all content to Chinese (or any target language) via Google Translate API
+6. **Sorts** each section by date (newest first)
+7. **Deduplicates** against local history to prevent repeat content
+8. **Syncs** the final report as a Feishu Cloud Document with notification card, and optionally to Notion
 
 ## Prerequisites
 
-- **Python 3**: Requires `python3` to be installed.
-- **Dependencies**: The required Python packages defined in `requirements.txt` must be installed (`pip3 install -r requirements.txt`).
-- **Environment Variables**:
-  - `NOTION_TOKEN`: The integration token for Notion API.
-  - `NOTION_PAGE_ID`: The ID of the Notion page to sync the daily update to.
-- **Tools Needed**: You must have access to the `run_command` tool to execute the script in a bash terminal.
+- **Python 3.8+** with `feedparser` and `requests` installed (`pip3 install -r requirements.txt`)
+- **Feishu App Credentials** (for cloud document sync):
+  - `FEISHU_APP_ID`: Feishu app ID
+  - `FEISHU_APP_SECRET`: Feishu app secret
+  - `FEISHU_RECEIVE_ID`: Target user/chat ID for message card
+- **(Optional) Notion Integration** for Notion page sync:
+  - `NOTION_TOKEN` and `NOTION_PAGE_ID`
 
 ## Instructions
 
-1.  **Locate the Script**:
-    The script `main.py` is located in the user's sports-science-daily directory. You should first ensure you are in the correct working directory.
+1.  **Navigate to the project directory**:
+    Ensure you are in the `sports-science-daily` project root.
 
 2.  **Run the update**:
-    Use the `run_command` tool to execute the python script.
-
     ```bash
     python3 main.py --days 2
     ```
 
-    -   `--days N`: (Optional) Number of days to look back (default is 7). If you haven't run it in a while, increase this (e.g., `--days 7` or `--days 30`).
-    -   `--no-history`: (Optional) Use this ONLY if you want to force re-fetching of already seen items (e.g., for debugging).
-    -   `--no-bloggers`: (Optional) Skip the blogger feeds section entirely and only fetch industry + PubMed content.
-    -   `--lang LANG`: (Optional) Target language for output translation (e.g., `zh-CN` default, `en`, `es`).
+3.  **Available options**:
 
-3.  **Output & Sync**:
-    -   The script will generate a local Markdown file named: `YYYY-MM-DD_运动科学日报.md`
-    -   It will automatically sync the compiled blocks directly to the specified Notion page using the Notion APIs.
-    -   It updates `processed_history.json` locally to mark fetched URLs/PMIDs as seen.
+    | Flag | Default | Description |
+    |------|---------|-------------|
+    | `--days N` | 7 | Lookback period in days |
+    | `--no-history` | off | Force re-fetch all items (ignore dedup) |
+    | `--no-bloggers` | off | Skip blogger feeds, only industry + PubMed |
+    | `--lang LANG` | zh-CN | Output language (en, es, ja, etc.) |
 
-4.  **Handling "No New Content"**:
-    -   If the script's terminal output contains "🎉 没有发现新内容" (No new content found), it means all found items in the lookback period have already been processed and synced previously. You can try running with a larger `--days` argument.
+4.  **Output**:
+    - Local Markdown file: `YYYY-MM-DD_运动科学日报.md`
+    - Feishu Cloud Document (auto-created with shareable link)
+    - Feishu message card sent to configured recipient
+    - Updated `processed_history.json` for deduplication
 
-## Security & Privacy Note
+5.  **"No New Content" scenario**:
+    If output shows "🎉 没有发现新内容", increase `--days` or use `--no-history`.
 
-- **External Endpoints Called**:
-  - `https://eutils.ncbi.nlm.nih.gov`: Accessed to fetch PubMed paper statistics and abstracts.
-  - `https://api.notion.com`: Accessed to create and populate the daily reports.
-  - Various RSS feed URLs (e.g., Garmin, MySportScience, YouTube RSS).
-- **Files Checked**: Opens and updates `processed_history.json` and creates `.md` reporting files locally in the working directory.
-- This skill invokes web requests to fetch relevant sports science data but does not expose any user PII.
+## Project Architecture
+
+```
+main.py                 # CLI entry point
+src/
+├── config.py           # All sources, journals, blocklists
+├── crawler.py          # RSS + PubMed API fetching
+├── formatter.py        # Markdown generation + keyword filtering
+├── translator.py       # Google Translate API
+├── history.py          # Deduplication management
+└── exporters/
+    ├── feishu.py       # Feishu cloud doc sync + message card
+    └── notion.py       # Notion page sync
+```
+
+## Security & Privacy
+
+- **External APIs**: PubMed (eutils.ncbi.nlm.nih.gov), Google Translate, Feishu OpenAPI, Notion API, various RSS feeds
+- **Local files**: Reads/writes `processed_history.json` and `.md` reports
+- **No PII exposure**: Only fetches public research data and news feeds
