@@ -38,7 +38,7 @@
 ```mermaid
 flowchart TB
     subgraph 数据源["📡 数据源"]
-        RSS["RSS Feeds<br/>11个博主/厂商源"]
+        RSS["RSS Feeds<br/>16个博主/厂商源"]
         PubMed["PubMed API<br/>20个顶级期刊"]
     end
 
@@ -118,7 +118,7 @@ flowchart TB
 | Andy Galpin | 人体表现 |
 | JB Morin | 生物力学 |
 
-### 🏭 行业/厂商源 (11个)
+### 🏭 行业/厂商源 (16个)
 
 | 来源 | 领域 |
 |------|------|
@@ -132,6 +132,12 @@ flowchart TB
 | Polar Blog | 心率监测 |
 | Oura Ring Blog | 戒指/睡眠研究 |
 | Apple Newsroom | 健康技术 |
+| Suunto Journal | 运动科学与技术 |
+| COROS Stories | 训练数据与分析 |
+| Huawei Central | 可穿戴设备新闻 |
+| Xiaomi Time | 小米穿戴生态 |
+| Zepp Health (Huami) | 传感器与健康云 |
+| Whoop (Buzzsprout) | 性能数据深入 |
 
 ### 📚 PubMed 顶刊 (20个)
 
@@ -183,8 +189,8 @@ sequenceDiagram
 
 项目包含两个预配置的 AI Agent 技能：
 
-### 1. `generate_daily_update`
-**路径**: `.agent/skills/generate_daily_update/SKILL.md`
+### 1. `generate-daily-sports-update`
+**路径**: `.agent/skills/generate-daily-sports-update/SKILL.md`
 
 **功能**: 运行爬虫生成每日报告并同步到 Notion
 
@@ -206,7 +212,7 @@ agent 资讯/
 ├── 📄 processed_history.json    # 去重历史 (自动生成)
 │
 ├── 📁 .agent/skills/            # AI Agent 技能配置
-│   ├── generate_daily_update/
+│   ├── generate-daily-sports-update/
 │   └── sync_to_notion/
 │
 ├── 📄 run_update.sh             # 一键运行脚本
@@ -289,4 +295,4 @@ python check_notion_access.py
 ---
 
 **整理人**: Antigravity (AI 运动科学助理)  
-**日期**: 2026-02-09
+**日期**: 2026-03-04

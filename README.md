@@ -105,7 +105,7 @@ python send_to_feishu_doc.py
 *   `send_to_feishu_doc.py`: Push generated report to Feishu as a Cloud Document. (将生成的报告作为云文档推送到飞书)
 *   `send_to_feishu.py`: Push generated report to Feishu as a text message. (将生成的报告作为普通文本推送到飞书)
 *   `processed_history.json`: Stores processed links to prevent duplicates. (存储已处理链接以去重)
-*   `.agent/skills/`: Configuration for AI Agent integration. (AI Agent 集成配置)
+*   `.agent/skills/`: Configuration for AI Agent integration (e.g., `generate-daily-sports-update`). (AI Agent 集成配置)
 *   `requirements.txt`: Python dependencies. (Python 依赖)
 
 ---
