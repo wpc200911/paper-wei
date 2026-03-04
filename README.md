@@ -64,8 +64,8 @@ This project automatically fetches, filters, translates, and summarizes the late
 ## 📖 Usage / 使用方法
 
 ### Basic Run / 基础运行
-Generate the daily report for the last 2 days (default):
-生成过去 2 天（默认）的日报：
+Generate the daily report for the last 7 days (default):
+生成过去 7 天（默认）的日报：
 
 ```bash
 python daily_sports_update.py
@@ -85,6 +85,13 @@ python daily_sports_update.py
     忽略历史记录，强制抓取所有内容（调试用）：
     ```bash
     python daily_sports_update.py --no-history
+    ```
+
+-   **Skip Bloggers / 跳过博主**:
+    Only fetch industry news and PubMed papers:
+    只抓取行业资讯和 PubMed 论文：
+    ```bash
+    python daily_sports_update.py --no-bloggers
     ```
 
 ### Feishu Document Push / 飞书云文档推送

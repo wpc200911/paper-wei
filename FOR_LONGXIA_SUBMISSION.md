@@ -36,7 +36,7 @@
 1. **GitHub PR**: 
    - 将本项目 fork 到您的账号下。
    - 向 `openclaw/skills` (或其他指定仓库) 提交 Pull Request。
-   - 在 PR 描述中可以直接引用本仓库的 [OPENCLAW_SUBMISSION.md](./OPENCLAW_SUBMISSION.md)。
+   - 在 PR 描述中可以直接引用本仓库的 [FOR_LONGXIA_SUBMISSION.md](./FOR_LONGXIA_SUBMISSION.md)。
 
 2. **ClawHub 维护**:
    - 技能已通过 `clawhub publish` 发布。
