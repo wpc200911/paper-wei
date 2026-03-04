@@ -1,133 +1,200 @@
-# 🏃‍♂️ Sports Science Daily / 运动科学日报自动更新系统
+# 🏃‍♂️ Sports Science Daily
 
-**Automated Daily Sports Science & Wearable Tech Reports**  
-**自动化的运动科学与可穿戴科技日报生成系统**
+> **全自动运动科学资讯聚合引擎** — 每天自动抓取全球顶级运动科学论文、专家博客和行业动态，智能筛选、翻译后生成中文日报，一键同步至飞书/Notion。
 
-This project automatically fetches, filters, translates, and summarizes the latest sports science research (PubMed) and industry news (RSS Feeds) into a clean daily report, synced directly to your Notion workspace.
-本项目自动抓取、筛选、翻译并总结最新的运动科学研究（PubMed）和行业新闻（RSS 源），生成干净的日报并同步到您的 Notion 工作区。
-
----
-
-## ✨ Features / 功能亮点
-
--   **🔍 Dual-Source Intelligence**: Fetches peer-reviewed papers from PubMed and latest tech news from industry blogs.
-    **双源情报**: 同时抓取 PubMed 同行评审论文和行业博客的最新科技新闻。
--   **🧠 Smart Deduplication**: Intelligent history tracking prevents duplicate content in your daily reports.
-    **智能去重**: 内置历史追踪机制，确保日报中不会出现重复内容。
--   **📝 AI Translation & Summarization**: Automatically translates abstracts and summaries into Chinese.
-    **AI 翻译与总结**: 自动将英文摘要和新闻概要翻译成中文。
--   **🔄 Notion Integration**: One-click sync to your Notion database or page.
-    **Notion 集成**: 一键同步生成的内容到您的 Notion 数据库或页面。
--   **🤖 Agent Skill Ready**: Includes configuration to be used as an AI Agent Skill.
-    **AI Agent 就绪**: 包含作为 AI Agent Skill 使用的配置文件。
+[![Python 3.8+](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 ---
 
-## 🛠 Prerequisites / 准备工作
+## ✨ 核心能力
 
--   Python 3.8+
--   Notion Integration Token (Internal Integration)
-
----
-
-## 🚀 Installation / 安装
-
-1.  **Clone the repository / 克隆仓库**
-    ```bash
-    git clone https://github.com/w2478328197-arch/sports-science-daily.git
-    cd sports-science-daily
-    ```
-
-2.  **Install dependencies / 安装依赖**
-    ```bash
-    pip install -r requirements.txt
-    ```
-
-3.  **Configuration / 配置**
-    Create a `.env` file in the root directory:
-    在根目录创建一个 `.env` 文件：
-
-    ```env
-    # .env
-    NOTION_TOKEN=your_integration_token_here
-    NOTION_PAGE_ID=your_page_id_here
-    
-    # 飞书推送配置 (如果需要将报告发送至飞书)
-    # Feishu Push Configuration
-    FEISHU_APP_ID=your_feishu_app_id
-    FEISHU_APP_SECRET=your_feishu_app_secret
-    FEISHU_RECEIVE_ID=your_feishu_user_id
-    ```
+| 能力 | 说明 |
+|------|------|
+| 🔬 **三源聚合** | 同时抓取 PubMed 顶刊论文（23本期刊）、14位顶级专家博客/播客、18个行业科技源 |
+| 🧹 **智能去噪** | 四层关键词过滤 + PubMed 屏蔽词，自动过滤手机评测、财报、手术等无关内容 |
+| 🌐 **自动翻译** | 基于 Google Translate API 实时翻译标题和摘要为中文（支持多语言） |
+| 📅 **时间排序** | 每个栏目内按发布日期降序排列，最新内容始终置顶 |
+| 🔄 **历史去重** | 本地维护已处理 URL/PMID 记录，避免重复推送 |
+| 📤 **双平台推送** | 自动同步至飞书云文档（含消息卡片）和 Notion 页面 |
 
 ---
 
-## 📖 Usage / 使用方法
+## 📡 资讯来源一览
 
-### Basic Run / 基础运行
-Generate the daily report for the last 7 days (default):
-生成过去 7 天（默认）的日报：
+### 栏目一：专家与博主动态（14 个源）
 
-```bash
-python main.py
+| 来源 | 领域 |
+|------|------|
+| Stronger by Science (Greg Nuckols) | 力量训练科学 |
+| Menno Henselmans | 循证健身 / 肌肥大 |
+| FoundMyFitness (Rhonda Patrick) | 长寿 / 营养 / 微量元素 |
+| Mysportscience (Asker Jeukendrup) | 运动营养学 |
+| Peter Attia | 长寿 / 健康优化 |
+| Andrew Huberman | 神经科学 / 运动表现 |
+| Science for Sport | 运动科学综合平台 |
+| YLMSportScience | 运动科学信息图 |
+| Bryan Johnson (Blueprint) | 抗衰老 / 生物黑客 |
+| Jeff Nippard | 训练科学科普 |
+| Renaissance Periodization (Dr. Mike) | 训练科学 / 肌肥大 |
+| Andy Galpin | 人体运动表现 |
+| NSCA's Coaching Podcast | 体能训练官方播客 |
+| JB Morin | 生物力学 / 冲刺研究 |
+
+### 栏目二：行业资讯与科技动态（18 个源）
+
+| 来源 | 领域 |
+|------|------|
+| **The Quantified Scientist** ⭐ | 独立穿戴设备科学验证 |
+| **Marco Altini (HRV4Training)** ⭐ | HRV / 恢复科学 |
+| ScienceDaily (Sports Science) | 运动科学研究新闻汇总 |
+| ACSM News & Blog | 运动医学协会官方动态 |
+| Athletech News | 健身科技行业新闻 |
+| SimpliFaster Blog | 教练 / 体育科学家平台 |
+| DC Rainmaker | 穿戴设备深度评测 |
+| Garmin Blog / Health Blog | 运动手表官方 |
+| Oura Ring Blog / Research Blog | 智能戒指官方 + 研究 |
+| Whoop (双源) | 恢复科学播客 |
+| Polar Blog | 运动手表官方 |
+| COROS Stories | 运动手表官方 |
+| Fitbit (Google Blog) | 可穿戴产品 |
+| Apple Newsroom (Health) | 健康功能新闻 |
+| Google Research (Health) | AI + 健康研究 |
+
+### 栏目三：PubMed 顶刊论文（23 本期刊）
+
+**Q1 顶刊（10 本）：** BJSM、Sports Medicine、JSHS、AJSM、SJMSS、JOSPT、Arthroscopy、SMO、ESSR、KSSTA
+
+**Q2 / 专科（13 本）：** JAP、EJAP、JSCR、MSSE、JSSM、IJSPP、JSS、PTS、CJSM、IJSM、IJSNEM、IJBNPA、BMC-SSMR
+
+---
+
+## 🧹 智能筛选机制
+
+### 行业资讯四层过滤
+
+```
+输入 → 负面词过滤 → 可信源判断 → 正面/研究词匹配 → 输出
 ```
 
-### Advanced Options / 高级选项
+| 层级 | 关键词类别 | 作用 |
+|------|----------|------|
+| ✅ 正面词 (~40+) | health, fitness, sport, wearable, HRV, recovery... | 必须命中≥1 个 |
+| ✅ 研究词 (~50+) | research, study, validation, accuracy, sensor... | 非可信源需额外命中 |
+| ⭐ 强关键词 (4) | validation, accuracy, algorithm, whitepaper | 可覆盖负面词 |
+| ❌ 负面词 (~50+) | phone, camera, laptop, car, gaming, stock... | 命中则排除 |
 
--   **Lookback Period / 回溯时间**:
-    Fetch content from the last 7 days:
-    抓取过去 7 天的内容：
-    ```bash
-    python main.py --days 7
-    ```
+**可信源白名单：** Garmin, Oura, Polar, Fitbit, Whoop, DC Rainmaker, Apple, Google, Suunto, COROS, Huawei, Xiaomi, Zepp
 
--   **Force Refresh / 强制刷新**:
-    Ignore history and fetch everything (useful for debugging):
-    忽略历史记录，强制抓取所有内容（调试用）：
-    ```bash
-    python main.py --no-history
-    ```
+### PubMed 屏蔽词 (~45 个)
 
--   **Skip Bloggers / 跳过博主**:
-    Only fetch industry news and PubMed papers:
-    只抓取行业资讯和 PubMed 论文：
-    ```bash
-    python main.py --no-bloggers
-    ```
-
--   **Multi-Language Support / 多语言支持**:
-    Generate the report dynamically translated into another language (e.g., English):
-    生成动态翻译为其他语言（例如英语）的报告：
-    ```bash
-    python main.py --lang en
-    ```
-
-### Feishu & Notion Synchronization / 平台自动同步
-
-You can automatically push the generated report as a rich-text Feishu Cloud Document or Notion page on every run by configuring your `.env` file.
-通过配置 `.env` 文件，脚本可以在每次运行时自动将生成的报告推送到飞书云文档和 Notion 页面。
-*(Requires Configuration in `.env`)*
+自动排除：动物实验 · 骨科手术 · 肿瘤学 · 编辑部通信
 
 ---
 
-## 📂 Project Structure / 项目结构
+## 🚀 快速开始
 
-*   `main.py`: Main CLI entry point. (核心命令行入口)
-*   `src/`: Core functionality including crawler, translation, and exporters. (核心代码逻辑：爬虫、翻译、导出)
-*   `tools/`: Automation & helper scripts like crontab setup. (自动化工具与脚步)
-*   `docs/`: Detailed tutorials and documentation. (详细教程与文档)
-*   `processed_history.json`: Stores processed links to prevent duplicates. (存储已处理链接以去重)
-*   `.agent/skills/`: Configuration for AI Agent integration. (AI Agent 集成配置)
-*   `requirements.txt`: Python dependencies. (Python 依赖)
+### 1. 克隆仓库
+
+```bash
+git clone https://github.com/w2478328197-arch/sports-science-daily.git
+cd sports-science-daily
+```
+
+### 2. 安装依赖
+
+```bash
+pip install -r requirements.txt
+```
+
+### 3. 配置环境变量
+
+在项目根目录创建 `.env` 文件：
+
+```env
+# Notion 同步（可选）
+NOTION_TOKEN=your_notion_token
+NOTION_PAGE_ID=your_page_id
+
+# 飞书同步（可选）
+FEISHU_APP_ID=your_app_id
+FEISHU_APP_SECRET=your_app_secret
+FEISHU_RECEIVE_ID=your_receive_id
+```
+
+### 4. 运行
+
+```bash
+# 默认：抓取最近 7 天内容
+python main.py
+
+# 自定义回溯天数
+python main.py --days 3
+
+# 强制刷新（忽略历史去重）
+python main.py --no-history
+
+# 仅抓取行业资讯和论文（跳过博主）
+python main.py --no-bloggers
+
+# 英文输出
+python main.py --lang en
+```
 
 ---
 
-## 🤝 Contributing / 贡献
+## 📂 项目结构
 
-Contributions are welcome! Please feel free to verify the `processed_history.json` is in `.gitignore` before submitting a Pull Request.
-欢迎提交 PR！提交前请确保 `.gitignore` 中包含了 `processed_history.json` 以保护您的本地历史记录。
+```
+sports-science-daily/
+├── main.py                    # CLI 入口 — 调度所有模块
+├── src/
+│   ├── config.py              # 全局配置：RSS 源、PubMed 期刊、屏蔽词
+│   ├── crawler.py             # 数据抓取：RSS + PubMed API
+│   ├── formatter.py           # 报告生成：Markdown 格式化 + 关键词过滤
+│   ├── translator.py          # 翻译引擎：Google Translate API
+│   ├── history.py             # 去重管理：processed_history.json
+│   └── exporters/
+│       ├── feishu.py          # 飞书云文档同步 + 消息卡片
+│       └── notion.py          # Notion 页面同步
+├── tools/
+│   ├── run_update.sh          # 一键运行脚本
+│   └── setup_cron.sh          # 定时任务配置
+├── docs/
+│   ├── TUTORIAL.md            # 详细使用教程
+│   ├── PRODUCT_DOC.md         # 产品文档
+│   └── UPDATE_NOTES.md        # 更新日志
+├── .agent/skills/             # AI Agent 技能配置
+├── requirements.txt           # Python 依赖
+├── .env                       # 环境变量（不入库）
+└── processed_history.json     # 去重历史（不入库）
+```
+
+---
+
+## ⏰ 自动化运行（Cron）
+
+```bash
+# 使用内置脚本配置每日定时任务
+bash tools/setup_cron.sh
+```
+
+默认设置为每天早上 8:00 自动执行，结果会推送到配置好的飞书/Notion。
+
+---
+
+## 🤖 AI Agent 集成
+
+本项目内置了 `.agent/skills/` 配置，可直接作为 AI Agent Skill 使用。Agent 可通过 `run_command` 工具执行：
+
+```bash
+python3 main.py --days 2
+```
+
+详细配置见 `.agent/skills/generate-daily-sports-update/SKILL.md`
 
 ---
 
 ## 📜 License
 
-MIT License
+[MIT License](LICENSE)
