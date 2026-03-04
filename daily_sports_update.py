@@ -65,15 +65,20 @@ BLOGGER_FEEDS = [
 INDUSTRY_FEEDS = [
     ("Fitbit (Google Blog)", "https://blog.google/products/fitbit/rss/"),
     ("Whoop (Buzzsprout)", "https://feeds.buzzsprout.com/712316.rss"),
+    ("Whoop Podcast (Recovery Science)", "https://feeds.buzzsprout.com/230442.rss"),
     ("Suunto Journal", "https://www.suunto.com/en-gb/journal/rss/"),
     ("COROS Stories", "https://coros.com/stories/feed/"),
     ("Huawei Central", "https://www.huaweicentral.com/feed/"),
     ("Xiaomi Time", "https://xiaomitime.com/feed/"),
-    ("Apple Newsroom", "https://www.apple.com/newsroom/rss-feed.rss"),
+    ("Apple Newsroom (Health)", "https://www.apple.com/newsroom/rss-feed.rss"),
+    ("Garmin Blog", "https://www.garmin.com/en-US/blog/feed/"),
     ("Garmin Health Blog", "https://www.garmin.com/en-US/blog/tag/garmin-health/feed/"),
+    ("Oura Ring Blog", "https://ouraring.com/blog/feed/"),
     ("Oura Research Blog", "https://ouraring.com/blog/oura-in-research/feed/"),
     ("Polar Blog", "https://www.polar.com/blog/feed/"),
-    ("Zepp Health (Huami)", "https://feed.businesswire.com/rss/home/?rss=G1QFDERJXkJeGVtYXw==")
+    ("Zepp Health (Huami)", "https://feed.businesswire.com/rss/home/?rss=G1QFDERJXkJeGVtYXw=="),
+    ("DC Rainmaker (Wearable Tech)", "https://www.dcrainmaker.com/feed"),
+    ("Google Research (Health & Bioscience)", "https://research.google/blog/rss/")
     # Note: Garmin Technology (Stress), Garmin Research Library, and Huawei Wearables Research 
     # are landing pages without native RSS feeds. They are best monitored via manual summary or 
     # a browser-based scraping tool like bird/browser-use.
@@ -86,9 +91,9 @@ RSS_FEEDS = {
 
 # PubMed 顶刊列表 (已替换为中科院 1区/2区 体育学/运动科学类核心期刊)
 PUBMED_JOURNALS = [
-    # 中科院 1 区 (Q1)
-    "Sports Medicine",
+    # 中科院 1 区 (Q1) / 运动医学 (综合性，非手术)
     "British Journal of Sports Medicine",
+    "Sports Medicine",
     "Journal of Sport and Health Science", # 上海体院神刊
     "The American Journal of Sports Medicine",
     "Scandinavian Journal of Medicine & Science in Sports",
@@ -98,13 +103,13 @@ PUBMED_JOURNALS = [
     "Exercise and Sport Sciences Reviews",
     "Knee Surgery, Sports Traumatology, Arthroscopy",
     
-    # 中科院 2 区 (Q2) 及其他优秀期刊
-    "Medicine and Science in Sports and Exercise",
+    # 中科院 2 区 (Q2) 及其他优秀期刊 / 运动生理学
     "Journal of Applied Physiology",
-    "Journal of Science and Medicine in Sport",
     "European Journal of Applied Physiology",
-    "International Journal of Sports Physiology and Performance",
     "Journal of Strength and Conditioning Research",
+    "Medicine and Science in Sports and Exercise",
+    "Journal of Science and Medicine in Sport",
+    "International Journal of Sports Physiology and Performance",
     "Journal of Sports Sciences",
     "Physical Therapy in Sport",
     "Clinical Journal of Sport Medicine",
@@ -283,11 +288,22 @@ def fetch_pubmed_abstracts(days, history_set, disable_history=False):
     
     base_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
     
-    # --- PubMed Blocklist (Exclude Surgery/Animals) ---
+    # --- PubMed Blocklist (Exclude Surgery/Animals/Clinical Orthopedics) ---
     PUBMED_BLOCKLIST = [
+        # 动物实验
         "rat", "rats", "mouse", "mice", "murine", "animal", "porcine", "cadaver", "cadaveric", "vitro",
+        # 外科手术
         "surgery", "surgical", "reconstruction", "arthroscopy", "arthroplasty", "graft", "implant", "prosthesis",
-        "cancer", "chemotherapy", "tumor", "metastasis", "oncology"
+        "bankart", "remplissage", "labral", "labrum", "meniscus", "meniscal",
+        "ligament", "acl", "pcl", "mcl", "lcl", "ucl", "anterior cruciate", "posterior cruciate",
+        "rotator cuff", "tendon repair", "suture", "anchor", "fixation",
+        "cartilage repair", "cartilage restoration", "osteotomy", "osteochondral",
+        "fracture", "dislocation", "instability",
+        # 肿瘤
+        "cancer", "chemotherapy", "tumor", "metastasis", "oncology",
+        # 临床骨科
+        "revision", "reoperation", "complication rate", "patient-reported outcome",
+        "letter to the editor", "response", "reply", "erratum", "corrigendum"
     ]
     pubmed_block_pattern = re.compile(
         r'\b(' + '|'.join(map(re.escape, PUBMED_BLOCKLIST)) + r')\b',
@@ -738,12 +754,150 @@ def sync_to_notion(blocks, token, page_id):
         
     print(f"✨ 同步完成！页面: https://notion.so/{new_page_id.replace('-', '')}")
 
+def sync_to_feishu(md_content, filename):
+    print("🔄 同步到 飞书 (Feishu) 云文档...")
+    APP_ID = "cli_a92ba73924f8dbb5"
+    APP_SECRET = "Z8fbarryanAbfmPDDXJYojzF0DjbawnE"
+    CHAT_ID = "oc_06cd84bed42a7680e086c67e2971018f"
+    
+    # 1. Auth Token
+    token_url = "https://open.feishu.cn/open-apis/auth/v3/tenant_access_token/internal"
+    data = json.dumps({"app_id": APP_ID, "app_secret": APP_SECRET}).encode('utf-8')
+    req = urllib.request.Request(token_url, data=data, headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req) as response:
+            token = json.loads(response.read().decode('utf-8')).get("tenant_access_token")
+    except Exception as e:
+        print(f"❌ Feishu Token Error: {e}")
+        return
+
+    headers = {
+        "Authorization": f"Bearer {token}",
+    }
+
+    # 2. Get Root Folder Token (or use a predefined one)
+    try:
+        root_res = urllib.request.urlopen(urllib.request.Request("https://open.feishu.cn/open-apis/drive/explorer/v2/root_folder/meta", headers=headers))
+        folder_token = json.loads(root_res.read().decode('utf-8'))['data']['token']
+    except Exception as e:
+        print(f"❌ Feishu Root Folder Error: {e}")
+        return
+
+    # 3. Upload Markdown File
+    file_bytes = md_content.encode('utf-8')
+    boundary = "----WebKitFormBoundary7MA4YWxkTrZu0gW"
+    
+    # Construct multipart form data
+    body = (
+        f"--{boundary}\r\n"
+        f"Content-Disposition: form-data; name=\"file_name\"\r\n\r\n"
+        f"{filename}\r\n"
+        f"--{boundary}\r\n"
+        f"Content-Disposition: form-data; name=\"parent_type\"\r\n\r\n"
+        f"explorer\r\n"
+        f"--{boundary}\r\n"
+        f"Content-Disposition: form-data; name=\"parent_node\"\r\n\r\n"
+        f"{folder_token}\r\n"
+        f"--{boundary}\r\n"
+        f"Content-Disposition: form-data; name=\"size\"\r\n\r\n"
+        f"{len(file_bytes)}\r\n"
+        f"--{boundary}\r\n"
+        f"Content-Disposition: form-data; name=\"file\"; filename=\"{filename}\"\r\n"
+        f"Content-Type: text/plain\r\n\r\n"
+    ).encode('utf-8') + file_bytes + f"\r\n--{boundary}--\r\n".encode('utf-8')
+
+    upload_req = urllib.request.Request("https://open.feishu.cn/open-apis/drive/v1/files/upload_all", data=body)
+    upload_req.add_header('Authorization', f'Bearer {token}')
+    upload_req.add_header('Content-Type', f'multipart/form-data; boundary={boundary}')
+    
+    try:
+        with urllib.request.urlopen(upload_req) as response:
+            upload_data = json.loads(response.read().decode('utf-8'))
+            file_token = upload_data['data']['file_token']
+    except Exception as e:
+        print(f"❌ Feishu Upload Error: {e}")
+        return
+
+    # 4. Import Task to Docx
+    import_data = json.dumps({
+        "file_extension": "md",
+        "file_token": file_token,
+        "type": "docx",
+        "point": {
+            "mount_type": 1,
+            "mount_key": folder_token
+        }
+    }).encode('utf-8')
+    import_req = urllib.request.Request("https://open.feishu.cn/open-apis/drive/v1/import_tasks", data=import_data)
+    import_req.add_header('Authorization', f'Bearer {token}')
+    import_req.add_header('Content-Type', 'application/json')
+    
+    try:
+        with urllib.request.urlopen(import_req) as response:
+            ticket = json.loads(response.read().decode('utf-8'))['data']['ticket']
+    except Exception as e:
+        print(f"❌ Feishu Import Create Error: {e}")
+        return
+
+    # 5. Wait for Import Completion
+    import_url = ""
+    for _ in range(15):
+        import_res_req = urllib.request.Request(f"https://open.feishu.cn/open-apis/drive/v1/import_tasks/{ticket}", headers=headers)
+        try:
+            with urllib.request.urlopen(import_res_req) as response:
+                res_data = json.loads(response.read().decode('utf-8'))
+                job_status = res_data.get('data', {}).get('result', {}).get('job_status')
+                if job_status == 0:
+                    import_url = res_data['data']['result']['url']
+                    break
+                elif job_status != 1 and job_status != 2: # 1, 2 are running statuses
+                     print(f"❌ Feishu Import Failed: {res_data}")
+                     return
+        except Exception as e:
+            print(f"❌ Feishu Import Status Error: {e}")
+        time.sleep(2)
+        
+    if not import_url:
+        print("❌ Feishu Import Timeout")
+        return
+
+    # 6. Send Card to Chat
+    send_url = "https://open.feishu.cn/open-apis/im/v1/messages?receive_id_type=chat_id"
+    card = {
+        "config": {"wide_screen_mode": True},
+        "header": {
+            "title": {"tag": "plain_text", "content": f"🚀 运动科学日报已生成：{filename}"},
+            "template": "blue"
+        },
+        "elements": [
+            {
+                "tag": "action",
+                "actions": [{
+                    "tag": "button",
+                    "text": {"tag": "plain_text", "content": "打开云文档阅读全览"},
+                    "url": import_url,
+                    "type": "primary"
+                }]
+            }
+        ]
+    }
+    msg_data = json.dumps({"receive_id": CHAT_ID, "msg_type": "interactive", "content": json.dumps(card)}).encode('utf-8')
+    req_msg = urllib.request.Request(send_url, data=msg_data)
+    req_msg.add_header('Authorization', f'Bearer {token}')
+    req_msg.add_header('Content-Type', 'application/json')
+    try: 
+        urllib.request.urlopen(req_msg)
+        print(f"✨ 飞书云文档同步完成！文档链接: {import_url}")
+    except Exception as e: 
+        print(f"❌ Feishu Send Message Error: {e}")
+
 # --- 主程序 ---
 
 def main():
     parser = argparse.ArgumentParser(description="Sports Science Daily Crawler")
     parser.add_argument("--days", type=int, default=7, help="Lookback days for new content (default: 7)")
     parser.add_argument("--no-history", action="store_true", help="Disable history checking (fetching all items)")
+    parser.add_argument("--no-bloggers", action="store_true", help="Skip blogger feeds section")
     args = parser.parse_args()
     
     print(f"🚀 启动运动科学爬虫 V3.1 (Deduplication Enabled) - Lookback: {args.days} days")
@@ -752,6 +906,8 @@ def main():
     print(f"📚 已加载 {len(history_set)} 条历史记录")
     
     rss_data, rss_new_links = fetch_rss_feeds(args.days, history_set, args.no_history)
+    if args.no_bloggers:
+        rss_data.pop('bloggers', None)
     pubmed_data, pubmed_new_links = fetch_pubmed_abstracts(args.days, history_set, args.no_history)
     
     # 检查是否有新内容
@@ -768,9 +924,8 @@ def main():
         f.write(md_content)
     print(f"💾 本地文件已保存: {filename}")
     
-    # Notion Sync
-    blocks = parse_markdown_to_notion_blocks(md_content)
-    sync_to_notion(blocks, NOTION_TOKEN, NOTION_PAGE_ID)
+    # Feishu Sync
+    sync_to_feishu(md_content, filename)
     
     # Update History
     if not args.no_history:

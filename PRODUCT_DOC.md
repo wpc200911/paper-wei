@@ -118,7 +118,7 @@ flowchart TB
 | Andy Galpin | 人体表现 |
 | JB Morin | 生物力学 |
 
-### 🏭 行业/厂商源 (9个)
+### 🏭 行业/厂商源 (11个)
 
 | 来源 | 领域 |
 |------|------|
@@ -128,8 +128,9 @@ flowchart TB
 | Oura Engineering | 睡眠技术 |
 | Fitbit (Google Blog) | 健康追踪 |
 | Garmin Blog | 运动手表 |
+| **Garmin Health Blog** | **企业健康解决方案** |
 | Polar Blog | 心率监测 |
-| Oura Ring Blog | 戒指可穿戴 |
+| Oura Ring Blog | 戒指/睡眠研究 |
 | Apple Newsroom | 健康技术 |
 
 ### 📚 PubMed 顶刊 (20个)
