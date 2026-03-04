@@ -94,6 +94,13 @@ python daily_sports_update.py
     python daily_sports_update.py --no-bloggers
     ```
 
+-   **Multi-Language Support / 多语言支持**:
+    Generate the report dynamically translated into another language (e.g., English):
+    生成动态翻译为其他语言（例如英语）的报告：
+    ```bash
+    python daily_sports_update.py --lang en
+    ```
+
 ### Feishu Document Push / 飞书云文档推送
 
 You can push the generated report as a rich-text Feishu Cloud Document to your Feishu bot.

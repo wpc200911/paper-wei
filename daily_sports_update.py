@@ -122,16 +122,16 @@ PUBMED_JOURNALS = [
 
 # --- 辅助函数 ---
 
-def translate_to_chinese(text, retries=3):
+def translate_text(text, target_lang='zh-CN', retries=3):
     """Google Translate Web API with simple retry logic"""
-    if not text: return ""
+    if not text or target_lang == 'en': return text # Skip translation if target is English
     
     # 预处理：保持段落结构，但去除多余空白
     text = re.sub(r'\s+', ' ', text).strip()
     if len(text) > TRANSLATION_LIMIT: text = text[:TRANSLATION_LIMIT] + "..."
     
     url = "https://translate.googleapis.com/translate_a/single"
-    params = {"client": "gtx", "sl": "auto", "tl": "zh-CN", "dt": "t", "q": text}
+    params = {"client": "gtx", "sl": "auto", "tl": target_lang, "dt": "t", "q": text}
     full_url = f"{url}?{urllib.parse.urlencode(params)}"
     
     for attempt in range(retries):
@@ -186,7 +186,7 @@ def save_history(history_set):
 
 # --- 核心抓取 ---
 
-def fetch_rss_feeds(days, history_set, disable_history=False):
+def fetch_rss_feeds(days, history_set, disable_history=False, target_lang='zh-CN'):
     print("📡 正在抓取精选专家源 (RSS)...")
     content = {}
     new_links = set()
@@ -259,8 +259,8 @@ def fetch_rss_feeds(days, history_set, disable_history=False):
                         clean_summary = " ".join(clean_summary.split())[:500] 
                         
                         print(f"    Processing: {title[:30]}...")
-                        title_zh = translate_to_chinese(title)
-                        summary_zh = translate_to_chinese(clean_summary)
+                        title_zh = translate_text(title, target_lang=target_lang)
+                        summary_zh = translate_text(clean_summary, target_lang=target_lang)
                         
                         items.append({
                             'title': title_zh,
@@ -283,7 +283,7 @@ def fetch_rss_feeds(days, history_set, disable_history=False):
         
     return content, new_links
 
-def fetch_pubmed_abstracts(days, history_set, disable_history=False):
+def fetch_pubmed_abstracts(days, history_set, disable_history=False, target_lang='zh-CN'):
     print(f"📚 正在深度抓取 PubMed 顶刊论文 (Last {days} days)...")
     
     base_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
@@ -390,7 +390,7 @@ def fetch_pubmed_abstracts(days, history_set, disable_history=False):
                         
                     # Translation
                     print(f"    📄 Translating: {title[:30]}...")
-                    title_zh = translate_to_chinese(title)
+                    title_zh = translate_text(title, target_lang=target_lang)
                     # Translate abstract paragraph by paragraph to maintain structure
                     abstract_zh_parts = []
                     for part in abstract_parts:
@@ -400,13 +400,13 @@ def fetch_pubmed_abstracts(days, history_set, disable_history=False):
                             if split_idx != -1:
                                 label_part = part[:split_idx+2]
                                 content_part = part[split_idx+2:]
-                                abstract_zh_parts.append(f"{label_part}{translate_to_chinese(content_part)}")
+                                abstract_zh_parts.append(f"{label_part}{translate_text(content_part, target_lang=target_lang)}")
                             else:
-                                abstract_zh_parts.append(translate_to_chinese(part))
+                                abstract_zh_parts.append(translate_text(part, target_lang=target_lang))
                         else:
-                            abstract_zh_parts.append(translate_to_chinese(part))
+                            abstract_zh_parts.append(translate_text(part, target_lang=target_lang))
                     
-                    abstract_zh = "\n\n".join(abstract_zh_parts) if abstract_zh_parts else translate_to_chinese(full_abstract)
+                    abstract_zh = "\n\n".join(abstract_zh_parts) if abstract_zh_parts else translate_text(full_abstract, target_lang=target_lang)
                     
                     papers.append({
                         'title': title_zh,
@@ -429,34 +429,78 @@ def fetch_pubmed_abstracts(days, history_set, disable_history=False):
 
 # --- Markdown & Notion ---
 
-def generate_markdown(rss_data, pubmed_data):
+LOCALIZATION = {
+    "zh-CN": {
+        "title_prefix": "🧬 运动科学日报 (Research Grade) -",
+        "subtitle": "> 这里只关注最硬核的科学：PubMed 顶刊解析与专家深度博客。",
+        "section1": "## 1. 我喜欢的博主的动向",
+        "section2": "## 2. 行业科研与技术工程 (Industry Research & Engineering)",
+        "section3": "## 3. 科研进展 (PubMed 顶刊)",
+        "no_update_today": "*(今日暂无更新)*",
+        "no_papers_today": "*(今日暂无新发表论文)*",
+        "source_label": "**来源:**",
+        "journal_label": "**期刊:**",
+        "original_link": "[原文链接]",
+        "filename_suffix": "_运动科学日报.md",
+        "cli_no_new_content": "🎉 没有发现新内容 (所有项目均已在之前的运行中处理过)。",
+        "cli_saved": "💾 本地文件已保存: ",
+        "cli_history_update": "🔖 更新历史记录: 新增 {new} 条项目，总计 {total} 条。",
+        "feishu_card_title": "🚀 运动科学日报已生成：",
+        "feishu_card_button": "打开云文档阅读全览"
+    },
+    "en": {
+        "title_prefix": "🧬 Sports Science Daily (Research Grade) -",
+        "subtitle": "> Focusing only on hardcore science: PubMed publications & expert deep dives.",
+        "section1": "## 1. Favorite Bloggers' Updates",
+        "section2": "## 2. Industry Research & Engineering",
+        "section3": "## 3. Scientific Progress (PubMed)",
+        "no_update_today": "*(No updates today)*",
+        "no_papers_today": "*(No new papers today)*",
+        "source_label": "**Source:**",
+        "journal_label": "**Journal:**",
+        "original_link": "[Original Link]",
+        "filename_suffix": "_Sports_Science_Daily.md",
+        "cli_no_new_content": "🎉 No new content found (all items were processed in previous runs).",
+        "cli_saved": "💾 Local file saved: ",
+        "cli_history_update": "🔖 Updated history: Added {new} items, total {total} items.",
+        "feishu_card_title": "🚀 Sports Science Daily Generated: ",
+        "feishu_card_button": "Open cloud document to read"
+    }
+}
+
+def get_loc(lang):
+    # Fallback to English if not found, unless it's explicitly zh-CN
+    return LOCALIZATION.get(lang, LOCALIZATION["en"])
+
+def generate_markdown(rss_data, pubmed_data, target_lang='zh-CN'):
+    loc = get_loc(target_lang)
     today = datetime.datetime.now().strftime("%Y-%m-%d")
     md_lines = []
     
-    md_lines.append(f"# 🧬 运动科学日报 (Research Grade) - {today}")
-    md_lines.append(f"> 这里只关注最硬核的科学：PubMed 顶刊解析与专家深度博客。")
+    md_lines.append(f"# {loc['title_prefix']} {today}")
+    md_lines.append(f"{loc['subtitle']}")
     md_lines.append("")
     
     # 1. 我喜欢的博主的动向
-    md_lines.append("## 1. 我喜欢的博主的动向")
+    md_lines.append(loc['section1'])
     md_lines.append("")
     
     blogger_items = rss_data.get("bloggers", [])
     if blogger_items:
         for item in blogger_items:
             md_lines.append(f"### {item['title']}")
-            md_lines.append(f"**来源:** {item['source']} | [原文链接]({item['link']})")
+            md_lines.append(f"{loc['source_label']} {item['source']} | {loc['original_link']}({item['link']})")
             md_lines.append("")
             md_lines.append(f"> {item['summary']}")
             md_lines.append("")
             md_lines.append("---")
             md_lines.append("")
     else:
-        md_lines.append("*(今日暂无更新)*")
+        md_lines.append(loc['no_update_today'])
         md_lines.append("")
 
     # 2. 行业动向
-    md_lines.append("## 2. 行业科研与技术工程 (Industry Research & Engineering)")
+    md_lines.append(loc['section2'])
     md_lines.append("")
     
     industry_items = rss_data.get("industry", [])
@@ -565,31 +609,31 @@ def generate_markdown(rss_data, pubmed_data):
             summary = item['summary']
             
             md_lines.append(f"### {title}")
-            md_lines.append(f"**来源:** {item['source']} | [原文链接]({item['link']})")
+            md_lines.append(f"{loc['source_label']} {item['source']} | {loc['original_link']}({item['link']})")
             md_lines.append("")
             md_lines.append(f"> {summary}")
             md_lines.append("")
             md_lines.append("---")
             md_lines.append("")
     else:
-        md_lines.append("*(今日暂无更新)*")
+        md_lines.append(loc['no_update_today'])
         md_lines.append("")
 
     # 3. 科研进展
-    md_lines.append("## 3. 科研进展 (PubMed 顶刊)")
+    md_lines.append(loc['section3'])
     md_lines.append("")
     
     if pubmed_data:
         for paper in pubmed_data:
             md_lines.append(f"### {paper['title']}")
-            md_lines.append(f"**期刊:** *{paper['source']}* | [原文链接]({paper['link']})")
+            md_lines.append(f"{loc['journal_label']} *{paper['source']}* | {loc['original_link']}({paper['link']})")
             md_lines.append("")
             md_lines.append(paper['summary'])
             md_lines.append("")
             md_lines.append("---")
             md_lines.append("")
     else:
-        md_lines.append("*(今日暂无新发表论文)*")
+        md_lines.append(loc['no_papers_today'])
         md_lines.append("")
             
     return "\n".join(md_lines)
@@ -754,7 +798,8 @@ def sync_to_notion(blocks, token, page_id):
         
     print(f"✨ 同步完成！页面: https://notion.so/{new_page_id.replace('-', '')}")
 
-def sync_to_feishu(md_content, filename):
+def sync_to_feishu(md_content, filename, target_lang='zh-CN'):
+    loc = get_loc(target_lang)
     print("🔄 同步到 飞书 (Feishu) 云文档...")
     APP_ID = "cli_a92ba73924f8dbb5"
     APP_SECRET = "Z8fbarryanAbfmPDDXJYojzF0DjbawnE"
@@ -866,7 +911,7 @@ def sync_to_feishu(md_content, filename):
     card = {
         "config": {"wide_screen_mode": True},
         "header": {
-            "title": {"tag": "plain_text", "content": f"🚀 运动科学日报已生成：{filename}"},
+            "title": {"tag": "plain_text", "content": f"{loc['feishu_card_title']}{filename}"},
             "template": "blue"
         },
         "elements": [
@@ -874,7 +919,7 @@ def sync_to_feishu(md_content, filename):
                 "tag": "action",
                 "actions": [{
                     "tag": "button",
-                    "text": {"tag": "plain_text", "content": "打开云文档阅读全览"},
+                    "text": {"tag": "plain_text", "content": loc['feishu_card_button']},
                     "url": import_url,
                     "type": "primary"
                 }]
@@ -898,41 +943,44 @@ def main():
     parser.add_argument("--days", type=int, default=7, help="Lookback days for new content (default: 7)")
     parser.add_argument("--no-history", action="store_true", help="Disable history checking (fetching all items)")
     parser.add_argument("--no-bloggers", action="store_true", help="Skip blogger feeds section")
+    parser.add_argument("--lang", type=str, default="zh-CN", help="Target language for output (e.g., zh-CN, en, es)")
     args = parser.parse_args()
     
-    print(f"🚀 启动运动科学爬虫 V3.1 (Deduplication Enabled) - Lookback: {args.days} days")
+    loc = get_loc(args.lang)
+    
+    print(f"🚀 启动运动科学爬虫 V3.2 (Language: {args.lang}) - Lookback: {args.days} days")
     
     history_set = load_history()
     print(f"📚 已加载 {len(history_set)} 条历史记录")
     
-    rss_data, rss_new_links = fetch_rss_feeds(args.days, history_set, args.no_history)
+    rss_data, rss_new_links = fetch_rss_feeds(args.days, history_set, args.no_history, target_lang=args.lang)
     if args.no_bloggers:
         rss_data.pop('bloggers', None)
-    pubmed_data, pubmed_new_links = fetch_pubmed_abstracts(args.days, history_set, args.no_history)
+    pubmed_data, pubmed_new_links = fetch_pubmed_abstracts(args.days, history_set, args.no_history, target_lang=args.lang)
     
     # 检查是否有新内容
     total_new = len(rss_new_links) + len(pubmed_new_links)
     if total_new == 0:
-        print("🎉 没有发现新内容 (所有项目均已在之前的运行中处理过)。")
+        print(loc["cli_no_new_content"])
         return
 
-    md_content = generate_markdown(rss_data, pubmed_data)
+    md_content = generate_markdown(rss_data, pubmed_data, target_lang=args.lang)
     
     # Save local file
-    filename = f"{datetime.datetime.now().strftime('%Y-%m-%d')}_运动科学日报.md"
+    filename = f"{datetime.datetime.now().strftime('%Y-%m-%d')}{loc['filename_suffix']}"
     with open(filename, 'w', encoding='utf-8') as f:
         f.write(md_content)
-    print(f"💾 本地文件已保存: {filename}")
+    print(f"{loc['cli_saved']}{filename}")
     
     # Feishu Sync
-    sync_to_feishu(md_content, filename)
+    sync_to_feishu(md_content, filename, target_lang=args.lang)
     
     # Update History
     if not args.no_history:
         history_set.update(rss_new_links)
         history_set.update(pubmed_new_links)
         save_history(history_set)
-        print(f"🔖 更新历史记录: 新增 {total_new} 条项目，总计 {len(history_set)} 条。")
+        print(loc["cli_history_update"].format(new=total_new, total=len(history_set)))
 
 if __name__ == "__main__":
     main()

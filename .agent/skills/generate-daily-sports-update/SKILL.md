@@ -39,6 +39,7 @@ This skill runs the `daily_sports_update.py` script to fetch the latest sports s
     -   `--days N`: (Optional) Number of days to look back (default is 7). If you haven't run it in a while, increase this (e.g., `--days 7` or `--days 30`).
     -   `--no-history`: (Optional) Use this ONLY if you want to force re-fetching of already seen items (e.g., for debugging).
     -   `--no-bloggers`: (Optional) Skip the blogger feeds section entirely and only fetch industry + PubMed content.
+    -   `--lang LANG`: (Optional) Target language for output translation (e.g., `zh-CN` default, `en`, `es`).
 
 3.  **Output & Sync**:
     -   The script will generate a local Markdown file named: `YYYY-MM-DD_运动科学日报.md`
