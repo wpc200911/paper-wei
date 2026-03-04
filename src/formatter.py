@@ -2,6 +2,10 @@ import datetime
 import re
 from src.translator import get_loc
 
+def _sort_newest_first(items):
+    """Sort items by date field, newest first. Items without dates go to the end."""
+    return sorted(items, key=lambda x: x.get('date', ''), reverse=True)
+
 def generate_markdown(rss_data, pubmed_data, target_lang='zh-CN'):
     loc = get_loc(target_lang)
     today = datetime.datetime.now().strftime("%Y-%m-%d")
@@ -15,7 +19,7 @@ def generate_markdown(rss_data, pubmed_data, target_lang='zh-CN'):
     md_lines.append(loc['section1'])
     md_lines.append("")
     
-    blogger_items = rss_data.get("bloggers", [])
+    blogger_items = _sort_newest_first(rss_data.get("bloggers", []))
     if blogger_items:
         for item in blogger_items:
             md_lines.append(f"### {item['title']}")
@@ -116,6 +120,7 @@ def generate_markdown(rss_data, pubmed_data, target_lang='zh-CN'):
             print(f"    ❌ Rejected: {item.get('orig_title', item['title'])[:30]}... (Pos:{has_positive}, Res:{has_research}, Str:{has_strong}, Trusted:{is_trusted_source})")
     
     if filtered_industry_items:
+        filtered_industry_items = _sort_newest_first(filtered_industry_items)
         for item in filtered_industry_items:
             title = item['title']
             summary = item['summary']
@@ -136,6 +141,7 @@ def generate_markdown(rss_data, pubmed_data, target_lang='zh-CN'):
     md_lines.append("")
     
     if pubmed_data:
+        pubmed_data = _sort_newest_first(pubmed_data)
         for paper in pubmed_data:
             md_lines.append(f"### {paper['title']}")
             md_lines.append(f"{loc['journal_label']} *{paper['source']}* | {loc['original_link']}({paper['link']})")

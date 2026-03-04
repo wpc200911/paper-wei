@@ -63,6 +63,12 @@ def fetch_rss_feeds(days, history_set, disable_history=False, target_lang='zh-CN
                         date_struct = getattr(entry, 'published_parsed', None) or getattr(entry, 'updated_parsed', None)
                         if not is_recent(date_struct, days): continue
                         
+                        # Capture ISO date for sorting
+                        try:
+                            entry_date = datetime.datetime(*date_struct[:6], tzinfo=timezone.utc).isoformat()
+                        except:
+                            entry_date = ''
+                        
                         link = getattr(entry, 'link', '')
                         if not link and hasattr(entry, 'links'):
                             for l in entry.links:
@@ -100,7 +106,8 @@ def fetch_rss_feeds(days, history_set, disable_history=False, target_lang='zh-CN
                             'link': link,
                             'summary': summary_zh,
                             'orig_summary': summary,
-                            'source': name
+                            'source': name,
+                            'date': entry_date
                         })
                         new_links.add(link)
                         count += 1
@@ -168,6 +175,27 @@ def fetch_pubmed_abstracts(days, history_set, disable_history=False, target_lang
                     if not pmid: continue
                     link = f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/"
                     
+                    # Parse PubDate for sorting
+                    pub_date_node = article.find(".//PubDate")
+                    if pub_date_node is not None:
+                        y = pub_date_node.findtext('Year') or '2000'
+                        m = pub_date_node.findtext('Month') or '01'
+                        d = pub_date_node.findtext('Day') or '01'
+                        # Month may be text like 'Mar'
+                        try:
+                            m_int = int(m)
+                        except ValueError:
+                            try:
+                                m_int = list(datetime.date(2000, i, 1).strftime('%b') for i in range(1,13)).index(m[:3].title()) + 1
+                            except:
+                                m_int = 1
+                        try:
+                            paper_date = datetime.datetime(int(y), m_int, int(d), tzinfo=timezone.utc).isoformat()
+                        except:
+                            paper_date = f"{y}-{m_int:02d}-{int(d):02d}T00:00:00+00:00"
+                    else:
+                        paper_date = ''
+                    
                     abstract_parts = []
                     abstract_texts = article.findall(".//AbstractText")
                     
@@ -215,7 +243,8 @@ def fetch_pubmed_abstracts(days, history_set, disable_history=False, target_lang
                         'orig_title': title,
                         'source': journal,
                         'link': link,
-                        'summary': abstract_zh
+                        'summary': abstract_zh,
+                        'date': paper_date
                     })
                     new_links.add(link)
                     
