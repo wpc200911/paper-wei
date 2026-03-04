@@ -94,8 +94,11 @@ PUBMED_JOURNALS = [
     "Scandinavian Journal of Medicine & Science in Sports",
     "Journal of Orthopaedic & Sports Physical Therapy",
     "Arthroscopy: The Journal of Arthroscopic & Related Surgery",
+    "Sports Medicine - Open",
+    "Exercise and Sport Sciences Reviews",
+    "Knee Surgery, Sports Traumatology, Arthroscopy",
     
-    # 中科院 2 区 (Q2)
+    # 中科院 2 区 (Q2) 及其他优秀期刊
     "Medicine and Science in Sports and Exercise",
     "Journal of Applied Physiology",
     "Journal of Science and Medicine in Sport",
@@ -106,7 +109,10 @@ PUBMED_JOURNALS = [
     "Physical Therapy in Sport",
     "Clinical Journal of Sport Medicine",
     "International Journal of Sports Medicine",
-    "Pediatric Exercise Science"
+    "Pediatric Exercise Science",
+    "International Journal of Sport Nutrition and Exercise Metabolism",
+    "International Journal of Behavioral Nutrition and Physical Activity",
+    "BMC Sports Science, Medicine and Rehabilitation"
 ]
 
 # --- 辅助函数 ---
