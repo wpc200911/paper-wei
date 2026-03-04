@@ -56,7 +56,11 @@ INDUSTRY_FEEDS = [
     ("Oura Research Blog", "https://ouraring.com/blog/oura-in-research/feed/"),
     ("Polar Blog", "https://www.polar.com/blog/feed/"),
     ("DC Rainmaker (Wearable Tech)", "https://www.dcrainmaker.com/feed"),
-    ("Google Research (Health & Bioscience)", "https://research.google/blog/rss/")
+    ("Google Research (Health & Bioscience)", "https://research.google/blog/rss/"),
+    ("ScienceDaily (Sports Science)", "https://www.sciencedaily.com/rss/matter_energy/sports_science.xml"),
+    ("ACSM News & Blog", "https://www.acsm.org/feeds/acsm-blog"),
+    ("Athletech News (Tech)", "https://athletechnews.com/category/tech/feed/"),
+    ("SimpliFaster Blog", "https://simplifaster.com/feed/")
 ]
 
 RSS_FEEDS = {
