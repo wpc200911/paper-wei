@@ -44,17 +44,13 @@ INDUSTRY_FEEDS = [
     ("Fitbit (Google Blog)", "https://blog.google/products/fitbit/rss/"),
     ("Whoop (Buzzsprout)", "https://feeds.buzzsprout.com/712316.rss"),
     ("Whoop Podcast (Recovery Science)", "https://feeds.buzzsprout.com/230442.rss"),
-    ("Suunto Journal", "https://www.suunto.com/en-gb/journal/rss/"),
     ("COROS Stories", "https://coros.com/stories/feed/"),
-    ("Huawei Central", "https://www.huaweicentral.com/feed/"),
-    ("Xiaomi Time", "https://xiaomitime.com/feed/"),
     ("Apple Newsroom (Health)", "https://www.apple.com/newsroom/rss-feed.rss"),
     ("Garmin Blog", "https://www.garmin.com/en-US/blog/feed/"),
     ("Garmin Health Blog", "https://www.garmin.com/en-US/blog/tag/garmin-health/feed/"),
     ("Oura Ring Blog", "https://ouraring.com/blog/feed/"),
     ("Oura Research Blog", "https://ouraring.com/blog/oura-in-research/feed/"),
     ("Polar Blog", "https://www.polar.com/blog/feed/"),
-    ("Zepp Health (Huami)", "https://feed.businesswire.com/rss/home/?rss=G1QFDERJXkJeGVtYXw=="),
     ("DC Rainmaker (Wearable Tech)", "https://www.dcrainmaker.com/feed"),
     ("Google Research (Health & Bioscience)", "https://research.google/blog/rss/")
 ]
@@ -90,7 +86,6 @@ PUBMED_JOURNALS = [
     "Physical Therapy in Sport",
     "Clinical Journal of Sport Medicine",
     "International Journal of Sports Medicine",
-    "Pediatric Exercise Science",
     "International Journal of Sport Nutrition and Exercise Metabolism",
     "International Journal of Behavioral Nutrition and Physical Activity",
     "BMC Sports Science, Medicine and Rehabilitation"
