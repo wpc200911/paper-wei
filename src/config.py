@@ -39,6 +39,7 @@ BLOGGER_FEEDS = [
     ("Jeff Nippard (Science Explained)", "https://www.youtube.com/feeds/videos.xml?channel_id=UCjTp-nBKswYLumqmVeBPwYw"),
     ("Renaissance Periodization (Dr. Mike)", "https://www.youtube.com/feeds/videos.xml?channel_id=UCfQgsKhHjSyRLOp9mnffqVg"),
     ("Andy Galpin (Human Performance)", "https://www.youtube.com/feeds/videos.xml?channel_id=UCe3R2e3zYxWwIhMKV36Qhkw"),
+    ("NSCA's Coaching Podcast", "https://feed.podbean.com/nsca/feed.xml"),
     ("JB Morin (Biomechanics)", "https://jb-morin.net/feed/"),
 ]
 
