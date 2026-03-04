@@ -13,7 +13,7 @@ requires.env:
 
 # 生成运动科学日报
 
-此技能运行 `daily_sports_update.py` 脚本，抓取最新的运动科学研究和可穿戴技术新闻。它会自动处理去重，因此您可以频繁运行而无需担心看到重复内容。
+此技能运行 `main.py` 脚本，抓取最新的运动科学研究和可穿戴技术新闻。它会自动处理去重，因此您可以频繁运行而无需担心看到重复内容。
 
 ## 前置条件
 
@@ -27,13 +27,13 @@ requires.env:
 ## 使用操作说明
 
 1.  **定位脚本**:
-    脚本 `daily_sports_update.py` 位于用户的 `sports-science-daily` 目录中。您应首先确保处于正确的代码目录。
+    脚本 `main.py` 位于用户的 `sports-science-daily` 目录中。您应首先确保处于正确的代码目录。
 
 2.  **运行更新**:
     使用 `run_command` 工具执行 python 脚本。
 
     ```bash
-    python3 daily_sports_update.py --days 2
+    python3 main.py --days 2
     ```
 
     -   `--days N`: (可选) 回溯天数 (默认为 7)。如果很久没运行了，可以增加此参数 (例如 `--days 7` 或 `--days 30`)。

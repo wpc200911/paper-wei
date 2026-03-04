@@ -13,7 +13,7 @@ requires.env:
 
 # Generate Daily Sports Update
 
-This skill runs the `daily_sports_update.py` script to fetch the latest sports science research and wearable tech news. It automatically handles deduplication, so you can run it frequently without worrying about seeing the same content twice.
+This skill runs the `main.py` script to fetch the latest sports science research and wearable tech news. It automatically handles deduplication, so you can run it frequently without worrying about seeing the same content twice.
 
 ## Prerequisites
 
@@ -27,13 +27,13 @@ This skill runs the `daily_sports_update.py` script to fetch the latest sports s
 ## Instructions
 
 1.  **Locate the Script**:
-    The script `daily_sports_update.py` is located in the user's sports-science-daily directory. You should first ensure you are in the correct working directory.
+    The script `main.py` is located in the user's sports-science-daily directory. You should first ensure you are in the correct working directory.
 
 2.  **Run the update**:
     Use the `run_command` tool to execute the python script.
 
     ```bash
-    python3 daily_sports_update.py --days 2
+    python3 main.py --days 2
     ```
 
     -   `--days N`: (Optional) Number of days to look back (default is 7). If you haven't run it in a while, increase this (e.g., `--days 7` or `--days 30`).

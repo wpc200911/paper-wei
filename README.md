@@ -68,7 +68,7 @@ Generate the daily report for the last 7 days (default):
 生成过去 7 天（默认）的日报：
 
 ```bash
-python daily_sports_update.py
+python main.py
 ```
 
 ### Advanced Options / 高级选项
@@ -77,49 +77,46 @@ python daily_sports_update.py
     Fetch content from the last 7 days:
     抓取过去 7 天的内容：
     ```bash
-    python daily_sports_update.py --days 7
+    python main.py --days 7
     ```
 
 -   **Force Refresh / 强制刷新**:
     Ignore history and fetch everything (useful for debugging):
     忽略历史记录，强制抓取所有内容（调试用）：
     ```bash
-    python daily_sports_update.py --no-history
+    python main.py --no-history
     ```
 
 -   **Skip Bloggers / 跳过博主**:
     Only fetch industry news and PubMed papers:
     只抓取行业资讯和 PubMed 论文：
     ```bash
-    python daily_sports_update.py --no-bloggers
+    python main.py --no-bloggers
     ```
 
 -   **Multi-Language Support / 多语言支持**:
     Generate the report dynamically translated into another language (e.g., English):
     生成动态翻译为其他语言（例如英语）的报告：
     ```bash
-    python daily_sports_update.py --lang en
+    python main.py --lang en
     ```
 
-### Feishu Document Push / 飞书云文档推送
+### Feishu & Notion Synchronization / 平台自动同步
 
-You can push the generated report as a rich-text Feishu Cloud Document to your Feishu bot.
-您可以将生成的报告作为富文本飞书云文档推送到您的飞书机器人中：
-
-```bash
-python send_to_feishu_doc.py
-```
-*(Requires FEISHU_APP_ID, FEISHU_APP_SECRET, and FEISHU_RECEIVE_ID in `.env`)*
+You can automatically push the generated report as a rich-text Feishu Cloud Document or Notion page on every run by configuring your `.env` file.
+通过配置 `.env` 文件，脚本可以在每次运行时自动将生成的报告推送到飞书云文档和 Notion 页面。
+*(Requires Configuration in `.env`)*
 
 ---
 
 ## 📂 Project Structure / 项目结构
 
-*   `daily_sports_update.py`: Main crawler & generator script. (核心爬虫与生成脚本)
-*   `send_to_feishu_doc.py`: Push generated report to Feishu as a Cloud Document. (将生成的报告作为云文档推送到飞书)
-*   `send_to_feishu.py`: Push generated report to Feishu as a text message. (将生成的报告作为普通文本推送到飞书)
+*   `main.py`: Main CLI entry point. (核心命令行入口)
+*   `src/`: Core functionality including crawler, translation, and exporters. (核心代码逻辑：爬虫、翻译、导出)
+*   `tools/`: Automation & helper scripts like crontab setup. (自动化工具与脚步)
+*   `docs/`: Detailed tutorials and documentation. (详细教程与文档)
 *   `processed_history.json`: Stores processed links to prevent duplicates. (存储已处理链接以去重)
-*   `.agent/skills/`: Configuration for AI Agent integration (e.g., `generate-daily-sports-update`). (AI Agent 集成配置)
+*   `.agent/skills/`: Configuration for AI Agent integration. (AI Agent 集成配置)
 *   `requirements.txt`: Python dependencies. (Python 依赖)
 
 ---
