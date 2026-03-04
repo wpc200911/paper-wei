@@ -94,20 +94,38 @@
 
 ## 🚀 快速开始
 
-### 1. 克隆仓库
+### 方式一：服务器一键部署 (推荐)
+
+在你的 Linux/macOS 服务器终端中，直接运行以下命令即可自动完成克隆、依赖安装并配置每日凌晨运行：
+
+```bash
+curl -sSL https://raw.githubusercontent.com/w2478328197-arch/sports-science-daily/main/setup.sh | bash
+```
+*按提示输入飞书/Notion的 API Token 即可自动生成 `.env` 配置文件。*
+
+### 方式二：Docker 部署
+
+```bash
+docker build -t sports-science-daily .
+docker run -e FEISHU_APP_ID=xxx -e FEISHU_APP_SECRET=xxx -e FEISHU_RECEIVE_ID=xxx sports-science-daily
+```
+
+### 方式三：手动快速开始
+
+#### 1. 克隆仓库
 
 ```bash
 git clone https://github.com/w2478328197-arch/sports-science-daily.git
 cd sports-science-daily
 ```
 
-### 2. 安装依赖
+#### 2. 安装依赖
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. 配置环境变量
+#### 3. 配置环境变量
 
 在项目根目录创建 `.env` 文件：
 
