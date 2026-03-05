@@ -193,11 +193,14 @@ sports-science-daily/
 ## ⏰ 自动化运行（Cron）
 
 ```bash
-# 使用内置脚本配置每日定时任务
+# 使用内置脚本配置每日定时任务（默认每天早上 09:00 运行）
 bash tools/setup_cron.sh
+
+# 也可以自定义运行时间（格式 HH:MM）
+bash tools/setup_cron.sh 10:30
 ```
 
-默认设置为每天早上 8:00 自动执行，结果会推送到配置好的飞书/Notion。
+配置成功后，引擎会自动在指定时间抓取最新内容，并将结果推送到飞书/Notion。
 
 ---
 

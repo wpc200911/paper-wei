@@ -20,8 +20,17 @@ fi
 export PYTHONIOENCODING=utf-8
 PYTHON_CMD="$(which python3) \"$PYTHON_SCRIPT\" --days 1 >> \"$DIR/cron.log\" 2>&1"
 
-# 9:00 AM every day
-CRON_JOB="0 9 * * * cd \"$DIR\" && $PYTHON_CMD"
+# Parse time argument (default 09:00)
+CRON_TIME=${1:-"09:00"}
+IFS=':' read -r CRON_HOUR CRON_MIN <<< "$CRON_TIME"
+
+# Strip leading zero for cron syntax, except if it's "0"
+CRON_HOUR=$(echo $CRON_HOUR | sed 's/^0*//')
+[ -z "$CRON_HOUR" ] && CRON_HOUR="0"
+CRON_MIN=$(echo $CRON_MIN | sed 's/^0*//')
+[ -z "$CRON_MIN" ] && CRON_MIN="0"
+
+CRON_JOB="$CRON_MIN $CRON_HOUR * * * cd \"$DIR\" && $PYTHON_CMD"
 
 # Check if job already exists
 (crontab -l 2>/dev/null | grep -F "$PYTHON_SCRIPT") && echo "⚠️ 任务已存在于 crontab 中。" && exit 0
@@ -30,7 +39,7 @@ CRON_JOB="0 9 * * * cd \"$DIR\" && $PYTHON_CMD"
 (crontab -l 2>/dev/null; echo "$CRON_JOB") | crontab -
 
 echo "✅ 定时任务成功设置！"
-echo "📅 任务计划: 每天上午 9:00 执行"
+echo "📅 任务计划: 每天 $CRON_TIME 执行"
 echo "📜 脚本路径: $PYTHON_SCRIPT"
 echo "📝 日志文件: $DIR/cron.log"
 echo ""

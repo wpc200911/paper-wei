@@ -75,11 +75,19 @@ python3 -c "from src.config import RSS_FEEDS, PUBMED_JOURNALS; print(f'✅ 已�
 
 # 6. Optional: setup cron
 echo ""
-read -p "🕐 是否设置每天 08:00 自动运行？(y/N): " SETUP_CRON
-if [[ "$SETUP_CRON" =~ ^[Yy]$ ]]; then
-    CRON_CMD="0 8 * * * cd $INSTALL_DIR && $INSTALL_DIR/.venv/bin/python3 main.py --days 2 >> $INSTALL_DIR/cron.log 2>&1"
+read -p "🕐 是否设置定时自动运行？请输入时间(格式 HH:MM，例如 09:00)，输入 N 跳过 [默认 09:00]: " SETUP_CRON
+SETUP_CRON=${SETUP_CRON:-"09:00"}
+
+if [[ ! "$SETUP_CRON" =~ ^[Nn]$ ]]; then
+    IFS=':' read -r CRON_HOUR CRON_MIN <<< "$SETUP_CRON"
+    CRON_HOUR=$(echo $CRON_HOUR | sed 's/^0*//')
+    [ -z "$CRON_HOUR" ] && CRON_HOUR="0"
+    CRON_MIN=$(echo $CRON_MIN | sed 's/^0*//')
+    [ -z "$CRON_MIN" ] && CRON_MIN="0"
+
+    CRON_CMD="$CRON_MIN $CRON_HOUR * * * cd $INSTALL_DIR && $INSTALL_DIR/.venv/bin/python3 main.py --days 2 >> $INSTALL_DIR/cron.log 2>&1"
     (crontab -l 2>/dev/null | grep -v "sports-science-daily"; echo "$CRON_CMD") | crontab -
-    echo -e "${GREEN}✅ Cron 定时任务已设置${NC}"
+    echo -e "${GREEN}✅ Cron 定时任务已设置为每天 $SETUP_CRON 执行${NC}"
 fi
 
 echo ""
