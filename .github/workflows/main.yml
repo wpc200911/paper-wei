@@ -22,4 +22,23 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: 运行程序
+        env:
+          FEISHU_APP_ID: ${{ secrets.FEISHU_APP_ID }}
+          FEISHU_APP_SECRET: ${{ secrets.FEISHU_APP_SECRET }}
+          FEISHU_RECEIVE_ID: ${{ secrets.FEISHU_RECEIVE_ID }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_PAGE_ID: ${{ secrets.NOTION_PAGE_ID }}
         run: python main.py
+
+      - name: 保存生成的日报文件
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sports-science-daily-report
+          path: |
+            *.md
+            *.txt
+            reports/*.md
+            output/*.md
+            processed_history.json
+          if-no-files-found: ignore
